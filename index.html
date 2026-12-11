@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuentros discretos MID — Mérida</title>
+<style>
+  *{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#1a0b12;color:#f5e9e2}
+  header{background:#2a0f1a;padding:18px;text-align:center}
+  header h1{margin:0;color:#e8b64c} header p{margin:4px 0 0;color:#d8b4a6}
+  nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#2a0f1a;position:sticky;top:0;z-index:5}
+  nav button{flex:1;min-width:90px;padding:10px;border:1px solid #e8b64c;background:transparent;color:#e8b64c;border-radius:8px;cursor:pointer}
+  nav button.activo{background:#e8b64c;color:#2a0f1a;font-weight:bold}
+  main{max-width:720px;margin:0 auto;padding:16px}
+  .caja{background:#2e1420;border:1px solid #5a2a3a;border-radius:12px;padding:16px;margin-bottom:14px}
+  .aviso{border:2px solid #e8b64c;background:#3a1a12;padding:14px;border-radius:12px;margin-bottom:14px}
+  .reglas{border:2px solid #e8b64c;padding:14px;border-radius:12px;margin-bottom:14px}
+  .grande{font-size:1.2em;font-weight:bold;color:#ffb347}
+  input,select,textarea{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #7a4a5a;background:#1a0b12;color:#fff}
+  button.accion{background:#e8b64c;color:#2a0f1a;border:none;padding:12px 16px;border-radius:8px;font-weight:bold;cursor:pointer;width:100%;margin-top:8px}
+  button.secundario{background:transparent;color:#e8b64c;border:1px solid #e8b64c;padding:8px 12px;border-radius:8px;cursor:pointer;margin-top:6px}
+  label{font-weight:bold} .muted{color:#c9a89c;font-size:.9em}
+  .chip{display:inline-block;background:#5a2a3a;border-radius:20px;padding:4px 10px;margin:2px}
+  .tarjeta{border:1px solid #5a2a3a;border-radius:10px;padding:12px;margin:10px 0;background:#241019}
+  .compartir{border:2px dashed #e8b64c;border-radius:12px;padding:14px;margin-bottom:14px;word-break:break-all}
+  .oculto{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Encuentros discretos MID</h1>
+  <p>Una app de citas — Mérida, Yucatán</p>
+</header>
+<nav id="menu">
+  <button data-tab="inicio" class="activo">Inicio</button>
+  <button data-tab="publicaciones">Publicaciones</button>
+  <button data-tab="sala">Sala</button>
+  <button data-tab="perfil">Mi perfil</button>
+  <button data-tab="admin">Admin</button>
+</nav>
+<main>
+  <div class="aviso">
+    <strong>🔞 Solo para mayores de 18 años.</strong><br>
+    No entres si no eres gente que busque amistades de mente abierta y liberales.
+    Para los que gusten salir de la rutina y experimentar cosas nuevas llenas de tabú.<br><br>
+    <strong>Nota: Esta aplicación no se hace responsable de los encuentros o intercambio de información que se realicen entre usuarios.</strong>
+  </div>
+
+  <div class="compartir">
+    <strong>Comparte esta página</strong><br>
+    <span class="muted">Copia la liga y pégala en WhatsApp, Facebook o donde quieras:</span><br>
+    <span id="ligaTexto"></span><br>
+    <button class="secundario" onclick="copiarLiga()">Copiar liga</button>
+    <span id="ligaCopiada" class="muted"></span>
+  </div>
+
+  <!-- LOGIN / REGISTRO -->
+  <section id="pantallaAcceso" class="caja">
+    <h2 id="tituloAcceso">Inicia sesión</h2>
+    <div id="formLogin">
+      <label>Nombre de usuario</label>
+      <input id="loginUsuario" autocomplete="username" placeholder="Tu nombre de usuario">
+      <label>Contraseña</label>
+      <input id="loginClave" type="password" autocomplete="current-password" placeholder="Tu contraseña">
+      <button class="accion" onclick="entrar()">Entrar</button>
+      <button class="secundario" onclick="mostrarRegistro()">¿No tienes cuenta? Crear mi perfil</button>
+    </div>
+    <div id="formRegistro" class="oculto">
+      <p><strong>Regístrate una sola vez.</strong> Tu cuenta queda pendiente hasta que el administrador te dé el visto bueno.</p>
+      <label>Nombre de usuario</label>
+      <input id="regUsuario" placeholder="Solo se ve tu nombre de usuario, no tu nombre real">
+      <label>Contraseña (mínimo 4 caracteres)</label>
+      <input id="regClave" type="password" placeholder="Mínimo 4 caracteres">
+      <label>Edad</label>
+      <input id="regEdad" type="number" min="18" max="99" placeholder="18 o más">
+      <div id="segundaEdad" class="oculto">
+        <label>Segunda edad (pareja)</label>
+        <input id="regEdad2" type="number" min="18" max="99">
+      </div>
+      <label>Soy</label>
+      <select id="regSoy" onchange="verSegundaEdad()">
+        <option value="">Elige…</option>
+        <option>♀ Mujer</option><option>♂ Hombre</option><option>♂♂ Gay</option>
+        <option>♀♀ Lesbiana</option><option>⚧ Travesti</option><option>👫 Pareja (H-M)</option>
+        <option>♂⚥ Hombre bisexual</option><option>♀⚥ Mujer bisexual</option>
+      </select>
+      <label>Busco (puedes marcar varias)</label>
+      <div id="regBusco"></div>
+      <label>Colonia</label>
+      <input id="regColonia" placeholder="Tu colonia en Mérida">
+      <label>Tus gustos</label>
+      <textarea id="regGustos" placeholder="Cuéntanos tus gustos"></textarea>
+      <div class="reglas">
+        <strong>Reglas:</strong><br>
+        📌 No serán aceptadas las groserías o faltas de respeto entre usuarios. Podrían quedar bloqueados de la Sala dependiendo de la falta.<br>
+        Quedan prohibidas todas las publicaciones o comentarios con algún servicio que tenga como resultado un beneficio económico.<br>
+        <span class="grande">Si algún usuario es reportado o publica este tipo de ofrecimiento económico, SERÁ BLOQUEADO O ELIMINADO.</span><br><br>
+        <label><input type="checkbox" id="regAcepto" style="width:auto"> Acepto las reglas</label>
+      </div>
+      <button class="accion" onclick="registrarme()">Registrarme y esperar aprobación</button>
+      <button class="secundario" onclick="mostrarLogin()">Ya tengo cuenta: Inicia sesión</button>
+    </div>
+    <p id="mensajeAcceso" class="muted"></p>
+  </section>
+
+  <!-- TABS -->
+  <section id="tab-inicio" class="tab">
+    <div class="caja"><h2>Inicio</h2><p>Bienvenido a Encuentros discretos MID, una app de citas en Mérida, Yucatán.</p>
+    <p>Publicaciones es gratis. La Sala cuesta $50 al mes y se paga fuera de la app.</p></div>
+    <div class="caja"><h3>✉️ Contactar al administrador</h3>
+      <p>Si tienes alguna queja con otro usuario o sugerencia, comunícate con el administrador.</p>
+      <textarea id="msgAdmin" placeholder="Escribe tu mensaje al administrador"></textarea>
+      <button class="accion" onclick="enviarMensajeAdmin()">Enviar mensaje</button>
+    </div>
+  </section>
+
+  <section id="tab-publicaciones" class="tab oculto">
+    <div class="caja"><h2>Publicaciones</h2>
+      <label>Título</label><input id="pubTitulo" placeholder="Título de tu publicación">
+      <label>Tu relato</label><textarea id="pubTexto" placeholder="Escribe tu relato (solo texto en esta versión gratis)"></textarea>
+      <button class="accion" onclick="publicar()">Publicar</button>
+    </div>
+    <div id="listaPublicaciones"></div>
+  </section>
+
+  <section id="tab-sala" class="tab oculto">
+    <div class="reglas">📌 <strong>Reglas:</strong> No serán aceptadas las groserías o faltas de respeto entre usuarios. Podrían quedar bloqueados de la Sala dependiendo de la falta.<br>
+    Quedan prohibidas todas las publicaciones o comentarios con algún servicio que tenga como resultado un beneficio económico.<br>
+    <span class="grande">Si algún usuario es reportado o publica este tipo de ofrecimiento económico, SERÁ BLOQUEADO O ELIMINADO.</span></div>
+    <div id="salaBloqueada" class="caja"></div>
+    <div id="salaAbierta" class="oculto">
+      <div id="listaSala"></div>
+      <input id="salaTexto" placeholder="Escribe en la Sala…">
+      <button class="accion" onclick="enviarSala()">Enviar</button>
+    </div>
+  </section>
+
+  <section id="tab-perfil" class="tab oculto">
+    <div class="caja"><h2>Mi perfil</h2><div id="miPerfil"></div>
+      <h3>Así te ve el público</h3><div id="perfilPublico"></div>
+      <button class="secundario" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </section>
+
+  <section id="tab-admin" class="tab oculto">
+    <div class="caja"><h2>Admin</h2><div id="adminContenido"></div></div>
+  </section>
+
+  <p class="muted">Versión web gratis (Firebase Spark). Sin fotos ni videos. El pago de la Sala es fuera de la app. Solo mayores de 18 años.</p>
+</main>
+<script src="firebase-config.js"></script>
+<script type="module" src="app.js"></script>
+<script>
+  function copiarLiga(){
+    const liga = location.href;
+    (navigator.clipboard ? navigator.clipboard.writeText(liga) : Promise.reject())
+      .then(()=>{document.getElementById('ligaCopiada').textContent=' ✓ Liga copiada';})
+      .catch(()=>{document.getElementById('ligaCopiada').textContent=' Copia la liga de arriba a mano.';});
+  }
+  document.getElementById('ligaTexto').textContent = location.href;
+</script>
+</body>
+</html>
