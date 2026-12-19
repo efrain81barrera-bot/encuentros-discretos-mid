@@ -46,13 +46,6 @@
     <strong>Nota: Esta aplicación no se hace responsable de los encuentros o intercambio de información que se realicen entre usuarios.</strong>
   </div>
 
-  <div class="compartir">
-    <strong>Comparte esta página</strong><br>
-    <span class="muted">Copia la liga y pégala en WhatsApp, Facebook o donde quieras:</span><br>
-    <span id="ligaTexto"></span><br>
-    <button class="secundario" onclick="copiarLiga()">Copiar liga</button>
-    <span id="ligaCopiada" class="muted"></span>
-  </div>
 
   <!-- LOGIN / REGISTRO -->
   <section id="pantallaAcceso" class="caja">
@@ -153,13 +146,6 @@
 <script src="firebase-config.js"></script>
 <script type="module" src="app.js"></script>
 <script>
-  function copiarLiga(){
-    const liga = location.origin + location.pathname;
-    (navigator.clipboard ? navigator.clipboard.writeText(liga) : Promise.reject())
-      .then(()=>{document.getElementById('ligaCopiada').textContent=' ✓ Liga copiada';})
-      .catch(()=>{document.getElementById('ligaCopiada').textContent=' Copia la liga de arriba a mano.';});
-  }
-  document.getElementById('ligaTexto').textContent = location.origin + location.pathname;
   if (new URLSearchParams(location.search).get('admin') === '1') document.getElementById('botonAdmin').classList.remove('oculto');
 </script>
 </body>
