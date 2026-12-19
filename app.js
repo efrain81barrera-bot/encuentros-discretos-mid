@@ -154,18 +154,34 @@ function cargarSala() {
   onSnapshot(q, s => {
     $("listaSala").innerHTML = s.docs.map(d => {
       const m = d.data();
-      return `<div class="tarjeta">${m.foto1?`<img src="${m.foto1}" style="width:44px;height:44px;object-fit:cover;border-radius:50%;vertical-align:middle"> `:""}<strong>${m.username || "Usuario"}</strong> <span class="muted">${m.identity || ""} · ${m.age || ""} años</span><br>${m.texto || ""}</div>`;
+      return `<div class="tarjeta">${m.foto1?`<img src="${m.foto1}" style="width:44px;height:44px;object-fit:cover;border-radius:50%;vertical-align:middle"> `:""}<strong>${m.username || "Usuario"}</strong> <span class="muted">${m.identity || ""} · ${m.age || ""} años</span><br>${m.texto || ""}${m.fotoSala?`<br><img src="${m.fotoSala}" style="max-width:100%;border-radius:10px;margin-top:6px">`:""}</div>`;
     }).join("") || "<p class='muted'>La Sala está vacía. Sé la primera persona en escribir.</p>";
   });
 }
 window.enviarSala = async () => {
   const texto = $("salaTexto").value.trim();
-  if (!texto || !salaVigente()) return;
+  const archivo = $("salaFoto").files && $("salaFoto").files[0];
+  if ((!texto && !archivo) || !salaVigente()) return;
+  let fotoSala = null;
+  if (archivo) {
+    fotoSala = await new Promise(res => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 800, escala = Math.min(1, max / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * escala); canvas.height = Math.round(img.height * escala);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        res(canvas.toDataURL("image/jpeg", 0.7));
+      };
+      img.src = URL.createObjectURL(archivo);
+    });
+    if (fotoSala.length > 700000) return alert("Esa foto quedó muy pesada. Prueba con otra.");
+  }
   await addDoc(collection(db, "salaMessages"), {
-    texto, authorUid: perfil.uid, username: perfil.username, foto1: perfil.foto1 || null,
+    texto, fotoSala, authorUid: perfil.uid, username: perfil.username, foto1: perfil.foto1 || null,
     identity: perfil.identity, age: perfil.age, createdAt: serverTimestamp()
   });
-  $("salaTexto").value = "";
+  $("salaTexto").value = ""; $("salaFoto").value = "";
 };
 
 // --- Publicaciones (solo texto) ---
