@@ -150,7 +150,7 @@ function cargarSala() {
   onSnapshot(q, s => {
     $("listaSala").innerHTML = s.docs.map(d => {
       const m = d.data();
-      return `<div class="tarjeta"><strong>${m.username || "Usuario"}</strong> <span class="muted">${m.identity || ""} · ${m.age || ""} años</span><br>${m.texto || ""}</div>`;
+      return `<div class="tarjeta">${m.foto1?`<img src="${m.foto1}" style="width:44px;height:44px;object-fit:cover;border-radius:50%;vertical-align:middle"> `:""}<strong>${m.username || "Usuario"}</strong> <span class="muted">${m.identity || ""} · ${m.age || ""} años</span><br>${m.texto || ""}</div>`;
     }).join("") || "<p class='muted'>La Sala está vacía. Sé la primera persona en escribir.</p>";
   });
 }
@@ -158,7 +158,7 @@ window.enviarSala = async () => {
   const texto = $("salaTexto").value.trim();
   if (!texto || !salaVigente()) return;
   await addDoc(collection(db, "salaMessages"), {
-    texto, authorUid: perfil.uid, username: perfil.username,
+    texto, authorUid: perfil.uid, username: perfil.username, foto1: perfil.foto1 || null,
     identity: perfil.identity, age: perfil.age, createdAt: serverTimestamp()
   });
   $("salaTexto").value = "";
@@ -171,7 +171,7 @@ function cargarPublicaciones() {
   onSnapshot(q, s => {
     $("listaPublicaciones").innerHTML = s.docs.map(d => {
       const p = d.data();
-      return `<div class="tarjeta"><strong>${p.titulo || ""}</strong><br>
+      return `<div class="tarjeta">${[p.foto1,p.foto2].filter(Boolean).map(f=>`<img src="${f}" style="width:80px;height:80px;object-fit:cover;border-radius:10px;margin:2px">`).join("")}<br><strong>${p.titulo || ""}</strong><br>
         <span class="muted">${p.username || ""} · ${p.identity || ""} · ${p.age || ""} años · ${p.colonia || ""}</span>
         <p>${p.texto || ""}</p>
         <span class="muted">Gustos: ${p.gustos || ""} · Busco: ${(p.seeking || []).join(", ")}</span></div>`;
@@ -182,7 +182,7 @@ window.publicar = async () => {
   const titulo = $("pubTitulo").value.trim(), texto = $("pubTexto").value.trim();
   if (!titulo || !texto) return alert("Pon título y relato.");
   await addDoc(collection(db, "publications"), {
-    titulo, texto, authorUid: perfil.uid, username: perfil.username,
+    titulo, texto, authorUid: perfil.uid, username: perfil.username, foto1: perfil.foto1 || null, foto2: perfil.foto2 || null,
     identity: perfil.identity, age: perfil.age, colonia: perfil.colonia,
     gustos: perfil.gustos, seeking: perfil.seeking, status: "active", createdAt: serverTimestamp()
   });
@@ -194,7 +194,7 @@ window.enviarMensajeAdmin = async () => {
   const texto = $("msgAdmin").value.trim();
   if (!texto || !perfil) return;
   await addDoc(collection(db, "adminMessages"), {
-    texto, authorUid: perfil.uid, username: perfil.username,
+    texto, authorUid: perfil.uid, username: perfil.username, foto1: perfil.foto1 || null,
     identity: perfil.identity, age: perfil.age, createdAt: serverTimestamp()
   });
   $("msgAdmin").value = "";
@@ -212,10 +212,36 @@ function mostrarPerfil() {
     <p><strong>Tus gustos:</strong> ${perfil.gustos || ""}</p>
     <p><strong>Sala:</strong> ${salaVigente() ? "Activada" : (perfil.roomPaid ? "Acceso vencido" : "Sin acceso a la Sala")}</p>
     <p><strong>Estado:</strong> ${perfil.status === "approved" ? "Aprobado" : "Pendiente de aprobación"}</p>`;
-  $("perfilPublico").innerHTML = `<div class="tarjeta"><strong>${perfil.username}</strong> · ${perfil.identity}<br>
+  const fotosHtml = [perfil.foto1, perfil.foto2].filter(Boolean).map(f=>`<img src="${f}" style="width:110px;height:110px;object-fit:cover;border-radius:10px;margin:4px">`).join("");
+  $("misFotos").innerHTML = fotosHtml || "<p class='muted'>Todavía no tienes fotos.</p>";
+  $("perfilPublico").innerHTML = `<div class="tarjeta">${fotosHtml}<br><strong>${perfil.username}</strong> · ${perfil.identity}<br>
     Edades: ${edades}<br>Gustos: ${perfil.gustos || ""}<br>Busco: ${(perfil.seeking || []).join(", ")}</div>
     <p class="muted">El público solo ve esto. Tu nombre real no se pide ni se muestra.</p>`;
 }
+
+// --- Fotos de perfil (máximo 2, comprimidas) ---
+window.subirFoto = async (num, input) => {
+  const archivo = input.files && input.files[0];
+  if (!archivo || !perfil) return;
+  const img = new Image();
+  img.onload = async () => {
+    const max = 400, escala = Math.min(1, max / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * escala); canvas.height = Math.round(img.height * escala);
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    const datos = canvas.toDataURL("image/jpeg", 0.7);
+    if (datos.length > 450000) return alert("Esa foto quedó muy pesada. Prueba con otra.");
+    await updateDoc(doc(db, "users", perfil.uid), { ["foto" + num]: datos });
+    perfil["foto" + num] = datos; mostrarPerfil();
+    alert("Foto " + num + " guardada.");
+  };
+  img.src = URL.createObjectURL(archivo);
+};
+window.quitarFoto = async (num) => {
+  if (!perfil) return;
+  await updateDoc(doc(db, "users", perfil.uid), { ["foto" + num]: null });
+  perfil["foto" + num] = null; mostrarPerfil();
+};
 
 // --- Admin ---
 async function sha256(texto) {

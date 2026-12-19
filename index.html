@@ -132,6 +132,13 @@
 
   <section id="tab-perfil" class="tab oculto">
     <div class="caja"><h2>Mi perfil</h2><div id="miPerfil"></div>
+      <h3>Mis fotos (máximo 2)</h3>
+      <div id="misFotos"></div>
+      <label>Foto 1</label><input type="file" id="foto1Archivo" accept="image/*" onchange="subirFoto(1,this)">
+      <button class="secundario" onclick="quitarFoto(1)">Quitar foto 1</button>
+      <label>Foto 2</label><input type="file" id="foto2Archivo" accept="image/*" onchange="subirFoto(2,this)">
+      <button class="secundario" onclick="quitarFoto(2)">Quitar foto 2</button>
+      <p class="muted">Las fotos se guardan chiquitas y comprimidas porque la versión es gratis.</p>
       <h3>Así te ve el público</h3><div id="perfilPublico"></div>
       <button class="secundario" onclick="cerrarSesion()">Cerrar sesión</button>
     </div>
