@@ -36,7 +36,7 @@
   <button data-tab="publicaciones">Publicaciones</button>
   <button data-tab="sala">Sala</button>
   <button data-tab="perfil">Mi perfil</button>
-  <button data-tab="admin">Admin</button>
+  <button data-tab="admin" id="botonAdmin" class="oculto">Admin</button>
 </nav>
 <main>
   <div class="aviso">
@@ -154,12 +154,13 @@
 <script type="module" src="app.js"></script>
 <script>
   function copiarLiga(){
-    const liga = location.href;
+    const liga = location.origin + location.pathname;
     (navigator.clipboard ? navigator.clipboard.writeText(liga) : Promise.reject())
       .then(()=>{document.getElementById('ligaCopiada').textContent=' ✓ Liga copiada';})
       .catch(()=>{document.getElementById('ligaCopiada').textContent=' Copia la liga de arriba a mano.';});
   }
-  document.getElementById('ligaTexto').textContent = location.href;
+  document.getElementById('ligaTexto').textContent = location.origin + location.pathname;
+  if (new URLSearchParams(location.search).get('admin') === '1') document.getElementById('botonAdmin').classList.remove('oculto');
 </script>
 </body>
 </html>
