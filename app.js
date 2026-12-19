@@ -76,7 +76,7 @@ window.registrarme = async () => {
   const edad2 = $("regEdad2").value ? parseInt($("regEdad2").value, 10) : null;
   const soy = $("regSoy").value;
   const busco = [...document.querySelectorAll(".busco:checked")].map(x => x.value);
-  if (!usuario || clave.length < 4) return msg("Pon un nombre de usuario y una contraseña de mínimo 4 caracteres.");
+  if (!usuario || clave.length < 6) return msg("Pon un nombre de usuario y una contraseña de mínimo 6 caracteres.");
   if (!edad || edad < 18 || (soy === "👫 Pareja (H-M)" && (!edad2 || edad2 < 18)))
     return msg("Debes tener 18 años o más (las dos edades, si es pareja).");
   if (!soy) return msg("Elige qué eres en Soy.");
@@ -229,6 +229,7 @@ async function cargarAdmin() {
   if (!adminSnap.exists()) {
     caja.innerHTML = `<p><strong>Primera vez:</strong> crea tu código de administrador (mínimo 4 caracteres). Hazlo antes de compartir la liga.</p>
       <input id="nuevoCodigoAdmin" type="password" placeholder="Crea tu código de administrador">
+      <label style="font-weight:normal"><input type="checkbox" style="width:auto" onchange="document.getElementById('nuevoCodigoAdmin').type=this.checked?'text':'password'"> Visualizar contraseña</label>
       <button class="accion" onclick="crearAdmin()">Crear código de administrador</button>`;
     window.crearAdmin = async () => {
       const codigo = $("nuevoCodigoAdmin").value;
@@ -242,6 +243,7 @@ async function cargarAdmin() {
   if (!esAdmin) {
     caja.innerHTML = `<p>Panel protegido. Pon tu código de administrador:</p>
       <input id="codigoAdmin" type="password" placeholder="Código de administrador">
+      <label style="font-weight:normal"><input type="checkbox" style="width:auto" onchange="document.getElementById('codigoAdmin').type=this.checked?'text':'password'"> Visualizar contraseña</label>
       <button class="accion" onclick="abrirAdmin()">Entrar al panel</button>`;
     window.abrirAdmin = async () => {
       const hash = await sha256($("codigoAdmin").value);
