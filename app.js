@@ -141,7 +141,11 @@ function cargarSala() {
     $("salaBloqueada").classList.remove("oculto");
     const vencido = perfil && perfil.roomPaid;
     $("salaBloqueada").innerHTML = `<h3>La Sala es de pago: $${window.SALA_PRECIO_MENSUAL || 50} al mes</h3>
-      <p>${vencido ? "<strong>Tu acceso a la Sala ya venció.</strong><br>" : ""}Para entrar, paga fuera de la app y el administrador activa tu acceso. Sin pago no se ven ni se escriben mensajes.</p>`;
+      <p>${vencido ? "<strong>Tu acceso a la Sala ya venció.</strong><br>" : ""}Para entrar a la Sala, transfiere $${window.SALA_PRECIO_MENSUAL || 50} a esta cuenta:</p>
+      <p style="font-size:1.3em;font-weight:bold;word-break:break-all">728969000176758227</p>
+      <p>Banco: <strong>Spin by OXXO</strong></p>
+      <button class="secundario" onclick="navigator.clipboard&&navigator.clipboard.writeText('728969000176758227');this.textContent='✓ Número copiado'">Copiar número de cuenta</button>
+      <p>Después de pagar, avísale al administrador desde Inicio, en “Contactar al administrador”, con tu nombre de usuario. El administrador activa tu acceso. Sin pago no se ven ni se escriben mensajes en la Sala.</p>`;
     return;
   }
   $("salaBloqueada").classList.add("oculto");
